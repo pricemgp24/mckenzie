@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ My Collection ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff6eb4;
+    --purple: #a855f7;
+    --blue: #38bdf8;
+    --yellow: #fde047;
+    --green: #4ade80;
+    --red: #f87171;
+    --dark: #0f0a1e;
+    --card-bg: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.12);
+  }
+ 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--dark);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+ 
+  /* Animated starfield background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(168,85,247,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(56,189,248,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(255,110,180,0.08) 0%, transparent 60%);
+    z-index: 0;
+    pointer-events: none;
+  }
+ 
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite;
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 0.8; transform: scale(1); }
+  }
+ 
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+ 
+  /* Header */
+  header {
+    text-align: center;
+    padding: 2.5rem 0 2rem;
+  }
+ 
+  .title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    background: linear-gradient(135deg, var(--pink), var(--purple), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    letter-spacing: 1px;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+ 
+  @keyframes shimmer {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.2); }
+  }
+ 
+  .subtitle {
+    margin-top: 0.5rem;
+    color: rgba(255,255,255,0.5);
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+  }
+ 
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    margin: 2rem 0 1.5rem;
+  }
+ 
+  .tab-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.05rem;
+    padding: 0.55rem 1.6rem;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: var(--card-bg);
+    border-color: var(--card-border);
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.5px;
+  }
+  .tab-btn.active-pokemon {
+    background: linear-gradient(135deg, #fde047, #fb923c);
+    color: #1a0a00;
+    border-color: transparent;
+    box-shadow: 0 0 18px rgba(253,224,71,0.4);
+  }
+  .tab-btn.active-anime {
+    background: linear-gradient(135deg, #f472b6, #a855f7);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 0 18px rgba(244,114,182,0.4);
+  }
+ 
+  /* Panel */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeUp 0.35s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+ 
+  /* Add bar */
+  .add-bar {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+ 
+  .add-bar input, .add-bar select {
+    flex: 1;
+    min-width: 140px;
+    padding: 0.65rem 1rem;
+    border-radius: 12px;
+    border: 2px solid var(--card-border);
+    background: var(--card-bg);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .add-bar input::placeholder { color: rgba(255,255,255,0.35); }
+  .add-bar input:focus { border-color: var(--pink); }
+  .add-bar select option { background: #1a0e30; }
+ 
+  .btn-add {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 0.65rem 1.4rem;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn-add:hover { transform: scale(1.05); }
+  .btn-add:active { transform: scale(0.97); }
+ 
+  .btn-pokemon {
+    background: linear-gradient(135deg, #fde047, #fb923c);
+    color: #1a0a00;
+    box-shadow: 0 4px 14px rgba(253,224,71,0.25);
+  }
+  .btn-anime {
+    background: linear-gradient(135deg, #f472b6, #a855f7);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(244,114,182,0.25);
+  }
+ 
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+ 
+  .stat-pill {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 0.35rem 1rem;
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.65);
+  }
+  .stat-pill span { font-weight: 900; color: #fff; }
+ 
+  /* Filter row */
+  .filter-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+ 
+  .filter-chip {
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--card-border);
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    font-size: 0.78rem;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-chip.on { border-color: var(--pink); color: var(--pink); background: rgba(255,110,180,0.1); }
+ 
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+ 
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-border);
+    border-radius: 18px;
+    padding: 1rem;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    backdrop-filter: blur(8px);
+    animation: popIn 0.3s ease;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.88); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .card:hover {
+    transform: translateY(-4px) scale(1.02);
+    border-color: rgba(255,255,255,0.25);
+  }
+ 
+  .card-delete {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.6rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+    line-height: 1;
+  }
+  .card:hover .card-delete { opacity: 0.7; }
+  .card-delete:hover { opacity: 1 !important; }
+ 
+  /* Pokémon card */
+  .poke-card .type-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    margin-bottom: 0.55rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+ 
+  .poke-card .card-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    line-height: 1.2;
+    margin-bottom: 0.3rem;
+  }
+ 
+  .poke-card .card-meta {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 0.6rem;
+  }
+ 
+  .condition-dots {
+    display: flex;
+    gap: 4px;
+  }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+  .dot.filled { background: var(--yellow); box-shadow: 0 0 6px rgba(253,224,71,0.5); }
+ 
+  /* Anime card */
+  .anime-card .genre-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    margin-bottom: 0.55rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+ 
+  .anime-card .card-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    line-height: 1.25;
+    margin-bottom: 0.3rem;
+  }
+ 
+  .rating-stars {
+    display: flex;
+    gap: 2px;
+    margin-top: 0.5rem;
+  }
+  .star-btn {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    line-height: 1;
+    transition: transform 0.1s;
+    filter: grayscale(1) opacity(0.4);
+  }
+  .star-btn.lit {
+    filter: none;
+    transform: scale(1.1);
+  }
+ 
+  .watched-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(74,222,128,0.2);
+    color: var(--green);
+    border: 1px solid rgba(74,222,128,0.3);
+    margin-top: 0.5rem;
+    letter-spacing: 0.5px;
+  }
+  .want-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(56,189,248,0.15);
+    color: var(--blue);
+    border: 1px solid rgba(56,189,248,0.3);
+    margin-top: 0.5rem;
+    letter-spacing: 0.5px;
+  }
+ 
+  .empty-msg {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: rgba(255,255,255,0.3);
+    font-size: 0.95rem;
+  }
+  .empty-msg .big { font-size: 2.5rem; margin-bottom: 0.5rem; }
+ 
+  /* Search */
+  .search-input {
+    width: 100%;
+    padding: 0.65rem 1rem;
+    border-radius: 12px;
+    border: 2px solid var(--card-border);
+    background: var(--card-bg);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+  .search-input::placeholder { color: rgba(255,255,255,0.3); }
+  .search-input:focus { border-color: var(--purple); }
+ 
+  /* Type colors */
+  .t-fire   { background: rgba(251,146,60,0.25); color: #fb923c; }
+  .t-water  { background: rgba(56,189,248,0.2);  color: #38bdf8; }
+  .t-grass  { background: rgba(74,222,128,0.2);  color: #4ade80; }
+  .t-electric { background: rgba(253,224,71,0.2); color: #fde047; }
+  .t-psychic { background: rgba(244,114,182,0.25); color: #f472b6; }
+  .t-dark   { background: rgba(100,116,139,0.3);  color: #94a3b8; }
+  .t-dragon { background: rgba(99,102,241,0.25);  color: #818cf8; }
+  .t-normal { background: rgba(148,163,184,0.2);  color: #cbd5e1; }
+  .t-fighting { background: rgba(239,68,68,0.2);  color: #f87171; }
+  .t-ghost  { background: rgba(168,85,247,0.2);   color: #c084fc; }
+  .t-steel  { background: rgba(148,163,184,0.25); color: #e2e8f0; }
+  .t-ice    { background: rgba(186,230,253,0.2);  color: #bae6fd; }
+  .t-fairy  { background: rgba(251,182,206,0.2);  color: #fbcfe8; }
+  .t-poison { background: rgba(168,85,247,0.18);  color: #d8b4fe; }
+  .t-bug    { background: rgba(163,230,53,0.2);   color: #a3e635; }
+  .t-rock   { background: rgba(161,111,40,0.25);  color: #d4a253; }
+  .t-ground { background: rgba(180,130,60,0.2);   color: #d4b07c; }
+  .t-flying { background: rgba(147,197,253,0.2);  color: #93c5fd; }
+ 
+  /* Genre colors */
+  .g-action  { background: rgba(239,68,68,0.18);  color: #f87171; }
+  .g-romance { background: rgba(244,114,182,0.2); color: #f472b6; }
+  .g-comedy  { background: rgba(253,224,71,0.18); color: #fde047; }
+  .g-fantasy { background: rgba(168,85,247,0.2);  color: #c084fc; }
+  .g-scifi   { background: rgba(56,189,248,0.2);  color: #38bdf8; }
+  .g-horror  { background: rgba(100,116,139,0.25); color: #94a3b8; }
+  .g-drama   { background: rgba(251,146,60,0.2);  color: #fb923c; }
+  .g-sports  { background: rgba(74,222,128,0.18); color: #4ade80; }
+  .g-isekai  { background: rgba(99,102,241,0.2);  color: #818cf8; }
+ 
+  footer {
+    text-align: center;
+    margin-top: 3rem;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.2);
+  }
+</style>
+</head>
+<body>
+ 
+<div class="stars" id="stars"></div>
+ 
+<div class="container">
+  <header>
+    <div class="title">✨ My Collection ✨</div>
+    <div class="subtitle">Pokémon Cards &amp; Anime Movies Tracker</div>
+  </header>
+ 
+  <div class="tabs">
+    <button class="tab-btn active-pokemon" onclick="switchTab('pokemon')">🃏 Pokémon Cards</button>
+    <button class="tab-btn" onclick="switchTab('anime')">🎌 Anime Movies</button>
+  </div>
+ 
+  <!-- POKEMON PANEL -->
+  <div class="panel active" id="panel-pokemon">
+    <div class="add-bar">
+      <input id="pk-name" type="text" placeholder="Card name (e.g. Charizard VMAX)" />
+      <input id="pk-set"  type="text" placeholder="Set (e.g. Crown Zenith)" />
+      <select id="pk-type">
+        <option value="fire">🔥 Fire</option>
+        <option value="water">💧 Water</option>
+        <option value="grass">🌿 Grass</option>
+        <option value="electric">⚡ Electric</option>
+        <option value="psychic">🔮 Psychic</option>
+        <option value="dark">🌑 Dark</option>
+        <option value="dragon">🐉 Dragon</option>
+        <option value="normal">⭐ Normal</option>
+        <option value="fighting">🥊 Fighting</option>
+        <option value="ghost">👻 Ghost</option>
+        <option value="steel">🔩 Steel</option>
+        <option value="ice">❄️ Ice</option>
+        <option value="fairy">🧚 Fairy</option>
+        <option value="poison">☠️ Poison</option>
+        <option value="bug">🐛 Bug</option>
+        <option value="rock">🪨 Rock</option>
+        <option value="ground">🏜️ Ground</option>
+        <option value="flying">🪶 Flying</option>
+      </select>
+      <button class="btn-add btn-pokemon" onclick="addPokemon()">+ Add Card</button>
+    </div>
+ 
+    <input class="search-input" id="pk-search" type="text" placeholder="🔍 Search your cards..." oninput="renderPokemon()" />
+ 
+    <div class="stats-bar" id="pk-stats"></div>
+    <div class="filter-row" id="pk-filters"></div>
+    <div class="grid" id="pk-grid"></div>
+  </div>
+ 
+  <!-- ANIME PANEL -->
+  <div class="panel" id="panel-anime">
+    <div class="add-bar">
+      <input id="an-name"  type="text" placeholder="Movie title (e.g. Spirited Away)" />
+      <input id="an-year"  type="text" placeholder="Year" maxlength="4" style="max-width:90px" />
+      <select id="an-genre">
+        <option value="fantasy">🌟 Fantasy</option>
+        <option value="action">⚔️ Action</option>
+        <option value="romance">💕 Romance</option>
+        <option value="comedy">😂 Comedy</option>
+        <option value="scifi">🚀 Sci-Fi</option>
+        <option value="horror">😱 Horror</option>
+        <option value="drama">🎭 Drama</option>
+        <option value="sports">🏆 Sports</option>
+        <option value="isekai">🌀 Isekai</option>
+      </select>
+      <select id="an-status">
+        <option value="watched">✅ Watched</option>
+        <option value="wantlist">🔖 Want to Watch</option>
+      </select>
+      <button class="btn-add btn-anime" onclick="addAnime()">+ Add Movie</button>
+    </div>
+ 
+    <input class="search-input" id="an-search" type="text" placeholder="🔍 Search your anime..." oninput="renderAnime()" />
+ 
+    <div class="stats-bar" id="an-stats"></div>
+    <div class="filter-row" id="an-filters"></div>
+    <div class="grid" id="an-grid"></div>
+  </div>
+ 
+  <footer>made with 💖 — hosted on GitHub Pages</footer>
+</div>
+ 
+<script>
+// ─── Stars ────────────────────────────────────────────────
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 60; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = Math.random() * 2.5 + 1;
+  s.style.cssText = `
+    width:${sz}px; height:${sz}px;
+    left:${Math.random()*100}%;
+    top:${Math.random()*100}%;
+    --dur:${2.5 + Math.random()*3}s;
+    animation-delay:${Math.random()*4}s;
+  `;
+  starsEl.appendChild(s);
+}
+ 
+// ─── State ────────────────────────────────────────────────
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch(e){ return []; } };
+ 
+let pokemonCards = load('poke_cards');
+let animeMovies  = load('anime_movies');
+ 
+let activeTab = 'pokemon';
+let pkTypeFilter = null;
+let anGenreFilter = null;
+let anStatusFilter = null;
+ 
+// ─── Tabs ─────────────────────────────────────────────────
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.className = 'tab-btn';
+  });
+  const btns = document.querySelectorAll('.tab-btn');
+  if (tab === 'pokemon') btns[0].className = 'tab-btn active-pokemon';
+  else btns[1].className = 'tab-btn active-anime';
+}
+ 
+// ─── Pokémon ──────────────────────────────────────────────
+function addPokemon() {
+  const name = document.getElementById('pk-name').value.trim();
+  if (!name) { document.getElementById('pk-name').focus(); return; }
+  const card = {
+    id: Date.now(),
+    name,
+    set: document.getElementById('pk-set').value.trim() || 'Unknown Set',
+    type: document.getElementById('pk-type').value,
+    condition: 0 // 0-5 stars
+  };
+  pokemonCards.unshift(card);
+  save('poke_cards', pokemonCards);
+  document.getElementById('pk-name').value = '';
+  document.getElementById('pk-set').value = '';
+  renderPokemon();
+}
+ 
+function deletePokemon(id) {
+  pokemonCards = pokemonCards.filter(c => c.id !== id);
+  save('poke_cards', pokemonCards);
+  renderPokemon();
+}
+ 
+function setCondition(id, val) {
+  const c = pokemonCards.find(c => c.id === id);
+  if (c) { c.condition = val; save('poke_cards', pokemonCards); renderPokemon(); }
+}
+ 
+function typeLabel(t) {
+  const map = {fire:'🔥',water:'💧',grass:'🌿',electric:'⚡',psychic:'🔮',dark:'🌑',dragon:'🐉',normal:'⭐',fighting:'🥊',ghost:'👻',steel:'🔩',ice:'❄️',fairy:'🧚',poison:'☠️',bug:'🐛',rock:'🪨',ground:'🏜️',flying:'🪶'};
+  return (map[t]||'') + ' ' + t.charAt(0).toUpperCase() + t.slice(1);
+}
+ 
+function renderPokemon() {
+  const search = document.getElementById('pk-search').value.toLowerCase();
+  const types = [...new Set(pokemonCards.map(c => c.type))].sort();
+ 
+  // Stats
+  document.getElementById('pk-stats').innerHTML = `
+    <div class="stat-pill">Total: <span>${pokemonCards.length}</span></div>
+    <div class="stat-pill">Types: <span>${types.length}</span></div>
+    <div class="stat-pill">Mint (5★): <span>${pokemonCards.filter(c=>c.condition===5).length}</span></div>
+  `;
+ 
+  // Filters
+  document.getElementById('pk-filters').innerHTML = types.map(t => `
+    <button class="filter-chip ${pkTypeFilter===t?'on':''}" onclick="pkTypeFilter='${pkTypeFilter===t?'':t}'; renderPokemon()">
+      ${typeLabel(t)}
+    </button>
+  `).join('');
+ 
+  // Cards
+  let cards = pokemonCards;
+  if (pkTypeFilter) cards = cards.filter(c => c.type === pkTypeFilter);
+  if (search) cards = cards.filter(c => c.name.toLowerCase().includes(search) || c.set.toLowerCase().includes(search));
+ 
+  const grid = document.getElementById('pk-grid');
+  if (!cards.length) {
+    grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1"><div class="big">🃏</div>${pokemonCards.length ? 'No cards match your search!' : 'Add your first card above!'}</div>`;
+    return;
+  }
+  grid.innerHTML = cards.map(c => `
+    <div class="card poke-card" style="border-color: rgba(255,255,255,0.1);">
+      <button class="card-delete" onclick="deletePokemon(${c.id})" title="Remove">✕</button>
+      <div class="type-badge t-${c.type}">${typeLabel(c.type)}</div>
+      <div class="card-name">${escHtml(c.name)}</div>
+      <div class="card-meta">${escHtml(c.set)}</div>
+      <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);margin-bottom:0.35rem;">Condition</div>
+      <div class="condition-dots">
+        ${[1,2,3,4,5].map(n=>`<div class="dot ${c.condition>=n?'filled':''}" onclick="setCondition(${c.id},${n})" title="${n}★"></div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+ 
+// ─── Anime ────────────────────────────────────────────────
+function addAnime() {
+  const name = document.getElementById('an-name').value.trim();
+  if (!name) { document.getElementById('an-name').focus(); return; }
+  const movie = {
+    id: Date.now(),
+    name,
+    year: document.getElementById('an-year').value.trim() || '',
+    genre: document.getElementById('an-genre').value,
+    status: document.getElementById('an-status').value,
+    rating: 0
+  };
+  animeMovies.unshift(movie);
+  save('anime_movies', animeMovies);
+  document.getElementById('an-name').value = '';
+  document.getElementById('an-year').value = '';
+  renderAnime();
+}
+ 
+function deleteAnime(id) {
+  animeMovies = animeMovies.filter(m => m.id !== id);
+  save('anime_movies', animeMovies);
+  renderAnime();
+}
+ 
+function setRating(id, val) {
+  const m = animeMovies.find(m => m.id === id);
+  if (m) { m.rating = val; save('anime_movies', animeMovies); renderAnime(); }
+}
+ 
+function genreLabel(g) {
+  const map = {fantasy:'🌟 Fantasy',action:'⚔️ Action',romance:'💕 Romance',comedy:'😂 Comedy',scifi:'🚀 Sci-Fi',horror:'😱 Horror',drama:'🎭 Drama',sports:'🏆 Sports',isekai:'🌀 Isekai'};
+  return map[g] || g;
+}
+ 
+function renderAnime() {
+  const search = document.getElementById('an-search').value.toLowerCase();
+  const genres = [...new Set(animeMovies.map(m => m.genre))].sort();
+  const watched = animeMovies.filter(m=>m.status==='watched').length;
+ 
+  // Stats
+  document.getElementById('an-stats').innerHTML = `
+    <div class="stat-pill">Total: <span>${animeMovies.length}</span></div>
+    <div class="stat-pill">Watched: <span>${watched}</span></div>
+    <div class="stat-pill">Want to Watch: <span>${animeMovies.length - watched}</span></div>
+  `;
+ 
+  // Genre filters
+  let filterHtml = genres.map(g => `
+    <button class="filter-chip ${anGenreFilter===g?'on':''}" onclick="anGenreFilter='${anGenreFilter===g?'':g}'; renderAnime()">
+      ${genreLabel(g)}
+    </button>
+  `).join('');
+  // Status filter
+  filterHtml += `<button class="filter-chip ${anStatusFilter==='watched'?'on':''}" onclick="anStatusFilter=anStatusFilter==='watched'?null:'watched'; renderAnime()">✅ Watched</button>`;
+  filterHtml += `<button class="filter-chip ${anStatusFilter==='wantlist'?'on':''}" onclick="anStatusFilter=anStatusFilter==='wantlist'?null:'wantlist'; renderAnime()">🔖 Want List</button>`;
+  document.getElementById('an-filters').innerHTML = filterHtml;
+ 
+  let movies = animeMovies;
+  if (anGenreFilter)  movies = movies.filter(m => m.genre === anGenreFilter);
+  if (anStatusFilter) movies = movies.filter(m => m.status === anStatusFilter);
+  if (search) movies = movies.filter(m => m.name.toLowerCase().includes(search));
+ 
+  const grid = document.getElementById('an-grid');
+  if (!movies.length) {
+    grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1"><div class="big">🎌</div>${animeMovies.length ? 'No movies match your search!' : 'Add your first movie above!'}</div>`;
+    return;
+  }
+  grid.innerHTML = movies.map(m => `
+    <div class="card anime-card">
+      <button class="card-delete" onclick="deleteAnime(${m.id})" title="Remove">✕</button>
+      <div class="genre-badge g-${m.genre}">${genreLabel(m.genre)}</div>
+      <div class="card-name">${escHtml(m.name)}</div>
+      ${m.year ? `<div style="font-size:0.78rem;color:rgba(255,255,255,0.35);margin-bottom:0.3rem;">${m.year}</div>` : ''}
+      <div class="rating-stars">
+        ${[1,2,3,4,5].map(n=>`<button class="star-btn ${m.rating>=n?'lit':''}" onclick="setRating(${m.id},${n})">⭐</button>`).join('')}
+      </div>
+      <div>${m.status==='watched' ? '<div class="watched-badge">✅ WATCHED</div>' : '<div class="want-badge">🔖 WANT TO WATCH</div>'}</div>
+    </div>
+  `).join('');
+}
+ 
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+ 
+// ─── Enter key support ────────────────────────────────────
+document.getElementById('pk-name').addEventListener('keydown', e => e.key==='Enter' && addPokemon());
+document.getElementById('an-name').addEventListener('keydown', e => e.key==='Enter' && addAnime());
+ 
+// ─── Init ─────────────────────────────────────────────────
+renderPokemon();
+renderAnime();
+</script>
+</body>
+</html>
